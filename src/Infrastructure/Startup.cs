@@ -2,7 +2,6 @@ using System.Net;
 using System.Reflection;
 using System.Security.Claims;
 using System.Text;
-using Application;
 using Application.Features.Identity.Tokens;
 using Application.Wrappers;
 using Finbuckle.MultiTenant.AspNetCore.Extensions;
@@ -14,7 +13,6 @@ using Infrastructure.Identity.Auth;
 using Infrastructure.Identity.Models;
 using Infrastructure.Identity.Tokens;
 using Infrastructure.Tenancy;
-using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -32,6 +30,7 @@ namespace Infrastructure
     {
         public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration config)
         {
+            var jwtSettings = services.GetJwtSettings(config);
             return services
                 .AddDbContext<TenantDbContext>(options => options
                     .UseNpgsql(config.GetConnectionString("DefaultConnection")))
@@ -47,7 +46,8 @@ namespace Infrastructure
                 .AddTransient<ITenantDbSeeder, TenantDbSeeder>()
                 .AddTransient<ApplicationDbSeeder>()
                 .AddIdentityService()
-                .AddPermissions();
+                .AddPermissions()
+                .AddJwtAuthentication(jwtSettings);
         }
 
         public static async Task AddDatabaseInitializerAsync(this IServiceProvider serviceProvider, CancellationToken ct = default)
@@ -82,7 +82,7 @@ namespace Infrastructure
                 .AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
         }
 
-        public static JwtSettings GetJwtSettings(this IServiceCollection services, IConfiguration config)
+        internal static JwtSettings GetJwtSettings(this IServiceCollection services, IConfiguration config)
         {
             var jwtSettingsConfig = config.GetSection(nameof(JwtSettings));
             services.Configure<JwtSettings>(jwtSettingsConfig);
@@ -90,7 +90,7 @@ namespace Infrastructure
             return jwtSettingsConfig.Get<JwtSettings>() ?? throw new ArgumentException("JwtSettings not configured");
         }
 
-        public static IServiceCollection AddJwtAuthentication(this IServiceCollection services, JwtSettings jwtSettings)
+        internal static IServiceCollection AddJwtAuthentication(this IServiceCollection services, JwtSettings jwtSettings)
         {
             var secret = Encoding.ASCII.GetBytes(jwtSettings.Secret);
 

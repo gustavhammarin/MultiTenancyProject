@@ -87,7 +87,7 @@ namespace Infrastructure.Identity.Tokens
                 ValidateAudience = false,
                 ClockSkew = TimeSpan.Zero,
                 RoleClaimType = ClaimTypes.Role,
-                ValidateLifetime = true,
+                ValidateLifetime = false,
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Secret)) 
             };
 

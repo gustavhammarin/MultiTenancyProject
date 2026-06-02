@@ -3,7 +3,6 @@ using Infrastructure.Constants;
 using Infrastructure.Identity.Models;
 using Infrastructure.Tenancy;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Contexts
@@ -82,9 +81,10 @@ namespace Infrastructure.Contexts
                         Group = permission.Group
                     }, ct);
 
-                    await _applicationDbContext.SaveChangesAsync(ct);
+                    
                 }
             }
+            await _applicationDbContext.SaveChangesAsync(ct);
         }
 
         private async Task InitializeAdminUserAsync(CancellationToken ct)
